@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Infusiones UCI (100 mL) — Unidad de Cuidados Intensivos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            uciTeal: {
+              50: '#F5FBFA',
+              100: '#E0F5F3',
+              200: '#CCF0EC',
+              300: '#99DDD6',
+              400: '#72CFC6',
+              500: '#5BBDB4',
+              600: '#45ABA1',
+              700: '#2E8B82',
+              800: '#115E59',
+              900: '#134E4A',
+            },
+            uciPink: {
+              50: '#FFF7F9',
+              100: '#FDECEF',
+              200: '#FCE0E6',
+              300: '#F7B8C6',
+              400: '#F4A6B8',
+              500: '#EB8FA5',
+              600: '#DF758E',
+              700: '#BE4B68',
+              800: '#9F1239',
+              900: '#881337',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .tab-active-teal {
+      background-color: #99DDD6;
+      color: #134E4A;
+      border: 1px solid #72CFC6;
+      box-shadow: 0 2px 6px rgba(91, 189, 180, 0.22);
+    }
+    .drug-pill-active {
+      background: linear-gradient(135deg, #CCF0EC 0%, #E0F5F3 100%);
+      color: #134E4A;
+      border-color: #F4A6B8;
+      box-shadow: 0 3px 10px rgba(244, 166, 184, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-[#F5FBFA] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Barra Superior Institucional UCI (Turquesa Pastel y Rosado Pastel) -->
+  <header class="bg-gradient-to-r from-[#E0F5F3] via-[#CCF0EC] to-[#FDECEF] text-uciTeal-900 shadow-xs sticky top-0 z-30 border-b-4 border-uciPink-400">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 text-center sm:text-left">
+        <!-- Emblema Vectorial Institucional UCI - HRHD Arequipa (Aro Turquesa Pastel + Silueta Rosado Pastel) -->
+        <div class="shrink-0 bg-white rounded-full p-1 shadow-xs ring-2 ring-uciPink-300">
+          <svg class="w-13 h-13 sm:w-14 sm:h-14" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Emblema UCI Hospital Regional Honorio Delgado">
+            <!-- Anillo exterior turquesa pastel -->
+            <circle cx="60" cy="60" r="56" fill="#6BC7BE" />
+            <circle cx="60" cy="60" r="45" fill="#FFFFFF" />
+            <!-- Mitad derecha fondo rosado pastel suave -->
+            <path d="M60 15 A45 45 0 0 1 60 105 Z" fill="#FDECEF" />
+            <!-- Contorno pulmonar izquierdo rosado pastel -->
+            <path d="M54 33 C39 33, 27 50, 27 72 C27 84, 34 90, 44 88 C50 86, 54 80, 54 72" stroke="#F7B8C6" stroke-width="3.2" stroke-linecap="round" fill="none" />
+            <!-- Tráquea y árbol bronquial en rosado pastel medio -->
+            <path d="M57 24 L57 52 C57 58, 46 66, 35 74 M57 48 C50 53, 44 56, 38 55 M49 63 C47 70, 46 76, 44 81" stroke="#F59EB2" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M61 24 L61 64 C61 68, 65 70, 72 70 M61 54 L72 54" stroke="#F59EB2" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Monitor multiparámetro / bomba UCI -->
+            <rect x="66" y="33" width="25" height="19" rx="3.5" fill="#FFFFFF" stroke="#F4A6B8" stroke-width="1.8" />
+            <path d="M68 42.5 L73 42.5 L76 37.5 L79.5 47.5 L82.5 40.5 L85.5 42.5 L89 42.5" stroke="#EB8FA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Columna de bomba de infusión -->
+            <rect x="73.5" y="54" width="10" height="22" rx="2" fill="#FFFFFF" stroke="#F7B8C6" stroke-width="1.2" />
+            <rect x="66" y="76" width="25" height="5" rx="2.5" fill="#FFFFFF" stroke="#F7B8C6" stroke-width="1.2" />
+            <circle cx="71.5" cy="85" r="3" fill="#F59EB2" />
+            <circle cx="85.5" cy="85" r="3" fill="#F59EB2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mb-1">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-uciPink-200 text-uciPink-900 px-2.5 py-0.5 rounded-full border border-uciPink-300">
+              Unidad de Cuidados Intensivos
+            </span>
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider bg-white/85 text-uciTeal-800 px-2.5 py-0.5 rounded-full border border-uciTeal-300">
+              Arequipa
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl md:text-2xl font-black leading-tight tracking-tight text-uciTeal-900">
+            Calculadora de Infusiones UCI — Unidad de Cuidados Intensivos
+          </h1>
+          <p class="text-xs sm:text-sm text-uciTeal-800 mt-0.5">
+            Protocolo de dilución estándar en <strong class="font-bold text-uciPink-900 bg-uciPink-200/80 px-1.5 py-0.5 rounded">100 mL</strong> • Cálculo bidireccional en tiempo real
+          </p>
+        </div>
+      </div>
+
+      <!-- Botones de navegación rápida -->
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="#tabla-referencia" class="text-xs sm:text-sm font-bold bg-white/90 hover:bg-uciTeal-100 text-uciTeal-900 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 border border-uciTeal-300 shadow-2xs">
+          <svg class="w-4 h-4 text-uciPink-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Tabla Guía
+        </a>
+        <button type="button" id="btn-reset-all" class="text-xs sm:text-sm font-bold bg-uciPink-200 hover:bg-uciPink-300 text-uciPink-900 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs border border-uciPink-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Limpiar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Panel Global: Peso del Paciente + Selector Rápido de Fármacos -->
+    <section class="bg-white rounded-2xl shadow-2xs border border-[#CBECE8] p-4 sm:p-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- Peso del Paciente -->
+        <div class="lg:col-span-4 bg-gradient-to-br from-uciTeal-100/70 to-uciPink-100/60 border border-uciTeal-300/70 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="patient-weight" class="text-xs font-extrabold uppercase tracking-wide text-uciTeal-900 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-uciPink-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              Peso del Paciente (kg)
+            </label>
+            <span id="weight-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-uciPink-200 text-uciPink-900 border border-uciPink-300">
+              70 kg estándar
+            </span>
+          </div>
+          <div class="relative flex items-center">
+            <input
+              type="number"
+              id="patient-weight"
+              value="70"
+              min="1"
+              max="350"
+              step="0.5"
+              placeholder="Ej. 70"
+              class="w-full text-xl font-black text-uciTeal-900 bg-white border-2 border-uciTeal-300 focus:border-uciPink-400 focus:outline-none rounded-xl px-3.5 py-2 pr-12 transition"
+            />
+            <span class="absolute right-3.5 text-sm font-extrabold text-uciPink-800 select-none">kg</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2.5">
+            <button type="button" data-weight="50" class="preset-weight text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-uciTeal-300 text-uciTeal-900 hover:bg-uciPink-100 hover:border-uciPink-400 hover:text-uciPink-900 transition">50 kg</button>
+            <button type="button" data-weight="60" class="preset-weight text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-uciTeal-300 text-uciTeal-900 hover:bg-uciPink-100 hover:border-uciPink-400 hover:text-uciPink-900 transition">60 kg</button>
+            <button type="button" data-weight="70" class="preset-weight text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-uciTeal-300 text-uciTeal-900 hover:bg-uciPink-100 hover:border-uciPink-400 hover:text-uciPink-900 transition">70 kg</button>
+            <button type="button" data-weight="80" class="preset-weight text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-uciTeal-300 text-uciTeal-900 hover:bg-uciPink-100 hover:border-uciPink-400 hover:text-uciPink-900 transition">80 kg</button>
+            <button type="button" data-weight="90" class="preset-weight text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-uciTeal-300 text-uciTeal-900 hover:bg-uciPink-100 hover:border-uciPink-400 hover:text-uciPink-900 transition">90 kg</button>
+          </div>
+        </div>
+
+        <!-- Selector de Fármaco + Modo de Vista -->
+        <div class="lg:col-span-8 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wide text-uciTeal-900 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-uciPink-400 border border-uciPink-500"></span>
+              Seleccione Fármaco (Dilución Estándar: 100 mL)
+            </span>
+            <div class="inline-flex rounded-xl bg-uciTeal-100/80 p-1 border border-uciTeal-300">
+              <button type="button" id="view-single-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg transition tab-active-teal">
+                Vista Detallada
+              </button>
+              <button type="button" id="view-all-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg text-uciTeal-900 hover:text-uciPink-800 transition">
+                Todos los Fármacos (7)
+              </button>
+            </div>
+          </div>
+
+          <!-- Botones rápidos de los 7 fármacos -->
+          <div id="drug-selector-pills" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenedor de Calculadoras de Fármacos -->
+    <section id="calculators-container" class="space-y-5">
+      <!-- Tarjetas generadas dinámicamente -->
+    </section>
+
+    <!-- Tabla Resumen de Referencia Rápida + Notas Clínicas de Seguridad -->
+    <section id="tabla-referencia" class="bg-white rounded-2xl shadow-2xs border border-[#CBECE8] overflow-hidden">
+      <div class="bg-gradient-to-r from-[#CCF0EC] to-[#E0F5F3] text-uciTeal-900 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-uciPink-300">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-uciTeal-900">
+            Infusiones UCI — Volumen Final Estándar de 100 mL
+          </h2>
+          <p class="text-xs text-uciTeal-800">
+            Guía de Preparación y Unidades Confirmadas • Hospital Regional Honorio Delgado
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold bg-uciPink-200 text-uciPink-900 border border-uciPink-400 px-3.5 py-1.5 rounded-xl self-start sm:self-auto">
+          Volumen Final: 100 mL
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-[#5BBDB4]/45 text-uciTeal-900 text-xs uppercase tracking-wider border-b border-uciTeal-300">
+              <th class="py-3 px-4 font-extrabold">Medicamento</th>
+              <th class="py-3 px-4 font-extrabold">Cantidad utilizada</th>
+              <th class="py-3 px-4 font-extrabold text-center">Volumen final (mL)</th>
+              <th class="py-3 px-4 font-extrabold text-right">Concentración final</th>
+              <th class="py-3 px-4 font-extrabold text-center">Unidad de dosis</th>
+              <th class="py-3 px-4 font-extrabold text-center">Rango ref.</th>
+            </tr>
+          </thead>
+          <tbody id="reference-table-body" class="divide-y divide-uciTeal-200/70">
+            <!-- Filas generadas dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Notas Clínicas de Seguridad Obligatorias -->
+      <div class="p-4 sm:p-5 bg-gradient-to-r from-uciTeal-100/50 to-uciPink-100/50 border-t border-uciTeal-200 space-y-2.5 text-xs sm:text-sm">
+        <div class="flex items-start gap-2.5 text-slate-800">
+          <span class="shrink-0 mt-0.5 w-5 h-5 rounded-full bg-uciTeal-300 text-uciTeal-900 border border-uciTeal-400 font-extrabold flex items-center justify-center text-xs">1</span>
+          <p><strong class="text-uciTeal-900">Preparación:</strong> medicamento + diluyente correspondiente = <strong>100 mL totales</strong>. Propofol sin diluir.</p>
+        </div>
+        <div class="flex items-start gap-2.5 text-slate-800">
+          <span class="shrink-0 mt-0.5 w-5 h-5 rounded-full bg-uciPink-200 text-uciPink-900 border border-uciPink-400 font-extrabold flex items-center justify-center text-xs">2</span>
+          <p><strong class="text-uciPink-900">Noradrenalina:</strong> el cálculo presupone <strong>4 mg de base por ampolla</strong>; verificar equivalencia en la etiqueta.</p>
+        </div>
+        <div class="flex items-start gap-2.5 text-slate-800">
+          <span class="shrink-0 mt-0.5 w-5 h-5 rounded-full bg-uciPink-300 text-uciPink-900 border border-uciPink-400 font-extrabold flex items-center justify-center text-xs">3</span>
+          <p><strong class="text-uciPink-900">Verificación crítica:</strong> Verificar diluyente según producto/protocolo y coincidencia de concentración y unidades con la bomba.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Notificación Toast en Turquesa y Rosado Pastel -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-uciTeal-100 text-uciTeal-900 text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-md flex items-center gap-2.5 border-2 border-uciPink-400">
+      <svg class="w-5 h-5 text-uciPink-800 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">Texto copiado al portapapeles</span>
+    </div>
+  </div>
+
+  <!-- Pie de Página Institucional -->
+  <footer class="bg-white border-t-2 border-uciTeal-200 mt-8 py-4 px-4 text-center text-xs text-slate-600">
+    <p class="font-extrabold text-uciTeal-900">
+      Unidad de Cuidados Intensivos (UCI) • <span class="text-uciPink-800">Hospital Regional Honorio Delgado</span> — Arequipa
+    </p>
+    <p class="mt-1 text-slate-500">
+      Herramienta de apoyo clínico. Verifique siempre prescripción médica, etiquetado del fármaco y programación en bomba de infusión.
+    </p>
+  </footer>
+
+  <script>
+    /**
+     * Base de datos de los 7 fármacos confirmados para UCI (Volumen final: 100 mL)
+     * Paleta pastel suave en Turquesa UCI y Rosado UCI
+     */
+    const DRUGS = [
+      {
+        id: 'noradrenalina',
+        name: 'Noradrenalina',
+        category: 'Vasopresor',
+        badgeStyle: 'bg-uciPink-100 text-uciPink-900 border-uciPink-300',
+        accentBorder: 'border-t-uciPink-400',
+        prepText: '4 ampollas × 4 mg = 16 mg',
+        defaultTotalAmount: 16,
+        amountUnit: 'mg',
+        defaultVolume: 100,
+        stdConcentration: 160,
+        concUnit: 'mcg/mL',
+        doseUnit: 'mcg/kg/min',
+        weightDependent: true,
+        minRef: 0.01,
+        maxRef: 0.50,
+        refText: '0.01 - 0.50 mcg/kg/min',
+        defaultDose: 0.1,
+        stepDose: 0.01,
+        safetyNote: 'Presupone 4 mg de base por ampolla; verificar equivalencia en etiqueta.',
+        calcRate: (dose, weight, conc) => (dose * weight * 60) / conc,
+        calcDose: (rate, weight, conc) => (rate * conc) / (weight * 60),
+        calcConcFromPrep: (amountMg, volMl) => (amountMg * 1000) / volMl
+      },
+      {
+        id: 'fentanilo',
+        name: 'Fentanilo',
+        category: 'Analgésico Opioide',
+        badgeStyle: 'bg-uciTeal-100 text-uciTeal-900 border-uciTeal-300',
+        accentBorder: 'border-t-uciTeal-400',
+        prepText: '3 ampollas × 0.5 mg = 1,500 mcg (1.5 mg)',
+        defaultTotalAmount: 1500,
+        amountUnit: 'mcg',
+        defaultVolume: 100,
+        stdConcentration: 15,
+        concUnit: 'mcg/mL',
+        doseUnit: 'mcg/kg/h',
+        weightDependent: true,
+        minRef: 0.5,
+        maxRef: 3.0,
+        refText: '0.5 - 3.0 mcg/kg/h',
+        defaultDose: 1.0,
+        stepDose: 0.1,
+        safetyNote: 'Dilución estándar: 1,500 mcg (1.5 mg) en 100 mL = 15 mcg/mL.',
+        calcRate: (dose, weight, conc) => (dose * weight) / conc,
+        calcDose: (rate, weight, conc) => (rate * conc) / weight,
+        calcConcFromPrep: (amountMcg, volMl) => amountMcg / volMl
+      },
+      {
+        id: 'midazolam',
+        name: 'Midazolam',
+        category: 'Sedante Benzodiacepina',
+        badgeStyle: 'bg-uciTeal-100 text-uciTeal-900 border-uciTeal-300',
+        accentBorder: 'border-t-uciTeal-500',
+        prepText: '3 ampollas × 50 mg = 150 mg',
+        defaultTotalAmount: 150,
+        amountUnit: 'mg',
+        defaultVolume: 100,
+        stdConcentration: 1500,
+        concUnit: 'mcg/mL',
+        doseUnit: 'mcg/kg/min',
+        weightDependent: true,
+        minRef: 0.5,
+        maxRef: 4.0,
+        refText: '0.5 - 4.0 mcg/kg/min',
+        defaultDose: 1.0,
+        stepDose: 0.1,
+        safetyNote: 'Equivalencia: 1 mcg/kg/min = 0.06 mg/kg/h. Concentración: 1,500 mcg/mL (1.5 mg/mL).',
+        calcRate: (dose, weight, conc) => (dose * weight * 60) / conc,
+        calcDose: (rate, weight, conc) => (rate * conc) / (weight * 60),
+        calcConcFromPrep: (amountMg, volMl) => (amountMg * 1000) / volMl
+      },
+      {
+        id: 'propofol',
+        name: 'Propofol 1%',
+        category: 'Sedante Anestésico',
+        badgeStyle: 'bg-uciPink-100 text-uciPink-800 border-uciPink-300',
+        accentBorder: 'border-t-uciPink-400',
+        prepText: '1,000 mg en 100 mL (sin diluir)',
+        defaultTotalAmount: 1000,
+        amountUnit: 'mg',
+        defaultVolume: 100,
+        stdConcentration: 10,
+        concUnit: 'mg/mL',
+        doseUnit: 'mg/kg/h',
+        weightDependent: true,
+        minRef: 0.3,
+        maxRef: 4.0,
+        refText: '0.3 - 4.0 mg/kg/h',
+        defaultDose: 1.5,
+        stepDose: 0.1,
+        safetyNote: 'Administrar SIN DILUIR (emulsión lipídica al 1% = 10 mg/mL). Cambiar equipo según protocolo.',
+        calcRate: (dose, weight, conc) => (dose * weight) / conc,
+        calcDose: (rate, weight, conc) => (rate * conc) / weight,
+        calcConcFromPrep: (amountMg, volMl) => amountMg / volMl
+      },
+      {
+        id: 'vasopresina',
+        name: 'Vasopresina',
+        category: 'Vasopresor No Adrenérgico',
+        badgeStyle: 'bg-uciPink-100 text-uciPink-900 border-uciPink-300',
+        accentBorder: 'border-t-uciPink-500',
+        prepText: '2 ampollas × 20 UI = 40 UI',
+        defaultTotalAmount: 40,
+        amountUnit: 'UI',
+        defaultVolume: 100,
+        stdConcentration: 0.4,
+        concUnit: 'UI/mL',
+        doseUnit: 'UI/min',
+        weightDependent: false,
+        minRef: 0.01,
+        maxRef: 0.04,
+        refText: '0.01 - 0.04 UI/min',
+        defaultDose: 0.03,
+        stepDose: 0.005,
+        safetyNote: 'La dosis en UI/min NO depende del peso del paciente.',
+        calcRate: (dose, _weight, conc) => (dose * 60) / conc,
+        calcDose: (rate, _weight, conc) => (rate * conc) / 60,
+        calcConcFromPrep: (amountUi, volMl) => amountUi / volMl
+      },
+      {
+        id: 'adrenalina',
+        name: 'Adrenalina',
+        category: 'Inotrópico / Vasopresor',
+        badgeStyle: 'bg-uciPink-100 text-uciPink-900 border-uciPink-300',
+        accentBorder: 'border-t-uciPink-400',
+        prepText: '20 ampollas × 1 mg = 20 mg',
+        defaultTotalAmount: 20,
+        amountUnit: 'mg',
+        defaultVolume: 100,
+        stdConcentration: 200,
+        concUnit: 'mcg/mL',
+        doseUnit: 'mcg/kg/min',
+        weightDependent: true,
+        minRef: 0.01,
+        maxRef: 0.50,
+        refText: '0.01 - 0.50 mcg/kg/min',
+        defaultDose: 0.05,
+        stepDose: 0.01,
+        safetyNote: '20 mg en 100 mL equivalen a 20,000 mcg en 100 mL = 200 mcg/mL.',
+        calcRate: (dose, weight, conc) => (dose * weight * 60) / conc,
+        calcDose: (rate, weight, conc) => (rate * conc) / (weight * 60),
+        calcConcFromPrep: (amountMg, volMl) => (amountMg * 1000) / volMl
+      },
+      {
+        id: 'dexmedetomidina',
+        name: 'Dexmedetomidina',
+        category: 'Sedante Alfa-2 Agonista',
+        badgeStyle: 'bg-uciTeal-100 text-uciTeal-900 border-uciTeal-300',
+        accentBorder: 'border-t-uciTeal-400',
+        prepText: '1 ampolla de 400 mcg',
+        defaultTotalAmount: 400,
+        amountUnit: 'mcg',
+        defaultVolume: 100,
+        stdConcentration: 4,
+        concUnit: 'mcg/mL',
+        doseUnit: 'mcg/kg/h',
+        weightDependent: true,
+        minRef: 0.2,
+        maxRef: 1.4,
+        refText: '0.2 - 1.4 mcg/kg/h',
+        defaultDose: 0.5,
+        stepDose: 0.1,
+        safetyNote: '1 ampolla (400 mcg) en 100 mL totales = 4 mcg/mL.',
+        calcRate: (dose, weight, conc) => (dose * weight) / conc,
+        calcDose: (rate, weight, conc) => (rate * conc) / weight,
+        calcConcFromPrep: (amountMcg, volMl) => amountMcg / volMl
+      }
+    ];
+
+    // Estado de la aplicación
+    const state = {
+      selectedDrugId: 'noradrenalina',
+      viewMode: 'single',
+      weight: 70,
+      drugsState: {}
+    };
+
+    // Inicializar estado individual por fármaco
+    DRUGS.forEach(drug => {
+      state.drugsState[drug.id] = {
+        calcDirection: 'doseToRate',
+        doseInput: drug.defaultDose,
+        rateInput: '',
+        useCustomPrep: false,
+        customAmount: drug.defaultTotalAmount,
+        customVolume: drug.defaultVolume
+      };
+    });
+
+    // Referencias DOM
+    const weightInput = document.getElementById('patient-weight');
+    const weightBadge = document.getElementById('weight-badge');
+    const pillsContainer = document.getElementById('drug-selector-pills');
+    const calculatorsContainer = document.getElementById('calculators-container');
+    const referenceTableBody = document.getElementById('reference-table-body');
+    const viewSingleBtn = document.getElementById('view-single-btn');
+    const viewAllBtn = document.getElementById('view-all-btn');
+    const resetAllBtn = document.getElementById('btn-reset-all');
+
+    /**
+     * Formatea números con precisión clínica
+     */
+    function formatNumber(val, decimals = 2) {
+      if (val === null || val === undefined || isNaN(val) || !isFinite(val)) return '—';
+      const factor = Math.pow(10, decimals);
+      const rounded = Math.round(val * factor) / factor;
+      return rounded.toLocaleString('es-PE', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    /**
+     * Formatea duración estimada en horas y minutos para un volumen dado
+     */
+    function formatDuration(volumeMl, rateMlH) {
+      if (!rateMlH || rateMlH <= 0 || !isFinite(rateMlH)) return '—';
+      const totalHours = volumeMl / rateMlH;
+      if (totalHours > 240) return '> 10 días';
+      const hours = Math.floor(totalHours);
+      const mins = Math.round((totalHours - hours) * 60);
+      if (hours === 0) return `${mins} min`;
+      if (mins === 0) return `${hours} h`;
+      return `${hours} h ${mins} min`;
+    }
+
+    /**
+     * Muestra notificación Toast
+     */
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    /**
+     * Copia al portapapeles de forma compatible con iFrames y móviles
+     */
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Registro de enfermería UCI copiado');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /**
+     * Renderiza los botones de selección rápida de fármacos
+     */
+    function renderDrugPills() {
+      pillsContainer.innerHTML = DRUGS.map(drug => {
+        const isActive = state.viewMode === 'single' && state.selectedDrugId === drug.id;
+        return `
+          <button
+            type="button"
+            onclick="selectDrug('${drug.id}')"
+            class="px-2.5 py-2.5 rounded-xl border-2 text-left transition flex flex-col justify-between ${
+              isActive
+                ? 'drug-pill-active'
+                : 'bg-uciTeal-50/70 hover:bg-uciPink-100/70 text-uciTeal-900 border-uciTeal-200 hover:border-uciPink-300'
+            }"
+          >
+            <span class="text-xs font-extrabold leading-tight truncate w-full">${drug.name}</span>
+            <span class="text-[10px] mt-1 font-bold ${isActive ? 'text-uciPink-800' : 'text-uciPink-700'}">
+              ${formatNumber(drug.stdConcentration, 2)} ${drug.concUnit}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Renderiza la tabla resumen inferior
+     */
+    function renderReferenceTable() {
+      referenceTableBody.innerHTML = DRUGS.map((drug, idx) => `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-uciTeal-100/35'} hover:bg-uciPink-100/60 transition cursor-pointer" onclick="selectDrugAndScroll('${drug.id}')">
+          <td class="py-3 px-4 font-extrabold text-uciTeal-900">${drug.name}</td>
+          <td class="py-3 px-4 text-slate-700 font-medium">${drug.prepText}</td>
+          <td class="py-3 px-4 text-center font-bold text-slate-700">${drug.defaultVolume} mL</td>
+          <td class="py-3 px-4 text-right font-black text-uciPink-800">${formatNumber(drug.stdConcentration, 2)} ${drug.concUnit}</td>
+          <td class="py-3 px-4 text-center font-bold text-uciTeal-800">${drug.doseUnit}</td>
+          <td class="py-3 px-4 text-center text-xs font-semibold text-slate-600">${drug.refText}</td>
+        </tr>
+      `).join('');
+    }
+
+    /**
+     * Genera el HTML de la tarjeta calculadora para cada fármaco
+     */
+    function buildDrugCardHTML(drug) {
+      const dState = state.drugsState[drug.id];
+      const weight = parseFloat(state.weight);
+      const validWeight = !isNaN(weight) && weight > 0;
+
+      // Concentración efectiva (estándar 100 mL o personalizada)
+      let activeConc = drug.stdConcentration;
+      let activeVol = drug.defaultVolume;
+      let activePrepLabel = drug.prepText;
+
+      if (dState.useCustomPrep) {
+        const cAmt = parseFloat(dState.customAmount);
+        const cVol = parseFloat(dState.customVolume);
+        if (!isNaN(cAmt) && cAmt > 0 && !isNaN(cVol) && cVol > 0) {
+          activeConc = drug.calcConcFromPrep(cAmt, cVol);
+          activeVol = cVol;
+          activePrepLabel = `${formatNumber(cAmt, 2)} ${drug.amountUnit} en ${formatNumber(cVol, 0)} mL (Personalizada)`;
+        }
+      }
+
+      let resultMain = '—';
+      let resultUnit = '';
+      let secondaryInfo = '';
+      let durationText = '—';
+      let rangeAlertHTML = '';
+      let computedDoseForRange = null;
+      let computedRateForSummary = null;
+      let computedDoseForSummary = null;
+
+      if (drug.weightDependent && !validWeight) {
+        resultMain = 'Ingrese peso';
+        resultUnit = 'kg';
+      } else if (dState.calcDirection === 'doseToRate') {
+        const doseVal = parseFloat(dState.doseInput);
+        if (!isNaN(doseVal) && doseVal >= 0) {
+          const rate = drug.calcRate(doseVal, weight, activeConc);
+          resultMain = formatNumber(rate, 2);
+          resultUnit = 'mL/h';
+          computedDoseForRange = doseVal;
+          computedRateForSummary = rate;
+          computedDoseForSummary = doseVal;
+          durationText = formatDuration(activeVol, rate);
+
+          if (drug.id === 'midazolam') {
+            const mgKgH = doseVal * 0.06;
+            secondaryInfo = `Equivale a ${formatNumber(mgKgH, 3)} mg/kg/h • Consumo: ${formatNumber(rate * (activeConc / 1000), 2)} mg/h`;
+          } else if (drug.id === 'vasopresina') {
+            secondaryInfo = `Consumo: ${formatNumber(doseVal * 60, 2)} UI/h (Independiente del peso)`;
+          } else {
+            const unitPerHour = rate * activeConc;
+            const concUnitNumerator = drug.concUnit.split('/')[0];
+            secondaryInfo = `Consumo: ${formatNumber(unitPerHour, 2)} ${concUnitNumerator}/h`;
+          }
+        }
+      } else {
+        const rateVal = parseFloat(dState.rateInput);
+        if (!isNaN(rateVal) && rateVal >= 0) {
+          const dose = drug.calcDose(rateVal, weight, activeConc);
+          resultMain = formatNumber(dose, 3);
+          resultUnit = drug.doseUnit;
+          computedDoseForRange = dose;
+          computedRateForSummary = rateVal;
+          computedDoseForSummary = dose;
+          durationText = formatDuration(activeVol, rateVal);
+
+          if (drug.id === 'midazolam') {
+            const mgKgH = dose * 0.06;
+            secondaryInfo = `Equivale a ${formatNumber(mgKgH, 3)} mg/kg/h • A ${formatNumber(rateVal, 2)} mL/h`;
+          } else if (drug.id === 'vasopresina') {
+            secondaryInfo = `Consumo: ${formatNumber(rateVal * activeConc, 2)} UI/h (Independiente del peso)`;
+          } else {
+            const unitPerHour = rateVal * activeConc;
+            const concUnitNumerator = drug.concUnit.split('/')[0];
+            secondaryInfo = `Consumo: ${formatNumber(unitPerHour, 2)} ${concUnitNumerator}/h`;
+          }
+        }
+      }
+
+      // Alerta visual de rango clínico habitual en tonos pastel suaves
+      if (computedDoseForRange !== null && computedDoseForRange > 0) {
+        if (computedDoseForRange < drug.minRef) {
+          rangeAlertHTML = `
+            <div class="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-uciPink-900 bg-uciPink-100 border border-uciPink-300 px-3 py-1.5 rounded-lg">
+              <span>⚠️ Dosis menor al rango habitual (${drug.refText}). Verificar indicación.</span>
+            </div>`;
+        } else if (computedDoseForRange > drug.maxRef) {
+          rangeAlertHTML = `
+            <div class="mt-2.5 flex items-center gap-1.5 text-xs font-extrabold text-uciPink-900 bg-uciPink-200 border border-uciPink-400 px-3 py-1.5 rounded-lg">
+              <span>🚨 Dosis superior al rango habitual (${drug.refText}). Doble verificación clínica.</span>
+            </div>`;
+        } else {
+          rangeAlertHTML = `
+            <div class="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-uciTeal-900 bg-uciTeal-100 border border-uciTeal-300 px-3 py-1.5 rounded-lg">
+              <span>✓ Dentro del rango terapéutico de referencia (${drug.refText}).</span>
+            </div>`;
+        }
+      }
+
+      const copyText = `UCI HRHD | ${drug.name} (${activePrepLabel} -> Conc: ${formatNumber(activeConc, 2)} ${drug.concUnit})${drug.weightDependent ? ` | Peso: ${weight} kg` : ''} | Dosis: ${computedDoseForSummary !== null ? formatNumber(computedDoseForSummary, 3) : '—'} ${drug.doseUnit} | Bomba: ${computedRateForSummary !== null ? formatNumber(computedRateForSummary, 2) : '—'} mL/h (Duración est.: ${durationText}).`;
+
+      return `
+        <article class="bg-white rounded-2xl shadow-2xs border border-[#CBECE8] border-t-4 ${drug.accentBorder} overflow-hidden transition">
+          <!-- Cabecera de Fármaco -->
+          <div class="p-4 sm:p-5 border-b border-uciTeal-200/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-black text-uciTeal-900">${drug.name}</h2>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${drug.badgeStyle}">
+                  ${drug.category}
+                </span>
+                ${!drug.weightDependent ? `
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-uciPink-200 text-uciPink-900 border border-uciPink-300">
+                    Independiente del peso (UI/min)
+                  </span>
+                ` : ''}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                <strong class="text-uciTeal-800">Preparación estándar:</strong> ${drug.prepText} en <strong class="text-uciPink-800">${drug.defaultVolume} mL</strong>
+              </p>
+            </div>
+
+            <!-- Ficha de Concentración y Unidad -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-gradient-to-r from-uciTeal-100/70 to-uciPink-100/70 border border-uciTeal-300/70 rounded-xl px-3.5 py-2">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-uciTeal-800">Concentración Final</span>
+                <span class="text-sm sm:text-base font-black text-uciPink-800">
+                  ${formatNumber(activeConc, 2)} ${drug.concUnit}
+                </span>
+              </div>
+              <div class="h-7 w-px bg-uciTeal-300"></div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-uciTeal-800">Unidad de Dosis</span>
+                <span class="text-sm sm:text-base font-extrabold text-uciTeal-900">${drug.doseUnit}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cuerpo de Cálculo Bidireccional -->
+          <div class="p-4 sm:p-5 space-y-4">
+            <!-- Selector de Modo Bidireccional -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-uciTeal-100/70 p-1.5 rounded-xl border border-uciTeal-300/70">
+              <button
+                type="button"
+                onclick="setCalcDirection('${drug.id}', 'doseToRate')"
+                class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+                  dState.calcDirection === 'doseToRate'
+                    ? 'tab-active-teal'
+                    : 'text-uciTeal-900 hover:text-uciPink-800'
+                }"
+              >
+                <span>1) Dosis deseada</span>
+                <span>→</span>
+                <span>Velocidad (mL/h)</span>
+              </button>
+              <button
+                type="button"
+                onclick="setCalcDirection('${drug.id}', 'rateToDose')"
+                class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+                  dState.calcDirection === 'rateToDose'
+                    ? 'tab-active-teal'
+                    : 'text-uciTeal-900 hover:text-uciPink-800'
+                }"
+              >
+                <span>2) Velocidad bomba (mL/h)</span>
+                <span>→</span>
+                <span>Dosis actual</span>
+              </button>
+            </div>
+
+            <!-- Grid de Entrada y Resultado -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+              <!-- Columna Entrada -->
+              <div class="md:col-span-6 bg-[#F5FBFA] rounded-xl border border-uciTeal-200 p-4 flex flex-col justify-between">
+                ${dState.calcDirection === 'doseToRate' ? `
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label for="dose-${drug.id}" class="text-xs font-extrabold uppercase tracking-wide text-uciTeal-900">
+                        Dosis Indicada (${drug.doseUnit})
+                      </label>
+                      <span class="text-[11px] font-semibold text-uciPink-800">Ref: ${drug.refText}</span>
+                    </div>
+                    <div class="relative flex items-center">
+                      <input
+                        type="number"
+                        id="dose-${drug.id}"
+                        value="${dState.doseInput}"
+                        min="0"
+                        step="${drug.stepDose}"
+                        placeholder="0.00"
+                        oninput="updateDrugInput('${drug.id}', 'doseInput', this.value)"
+                        class="w-full text-2xl font-black text-uciTeal-900 bg-white border-2 border-uciTeal-300 focus:border-uciPink-400 focus:outline-none rounded-xl px-3.5 py-2.5 pr-28 transition"
+                      />
+                      <span class="absolute right-3 text-xs sm:text-sm font-extrabold text-uciPink-900 bg-uciPink-100 border border-uciPink-300 px-2.5 py-1 rounded-lg">
+                        ${drug.doseUnit}
+                      </span>
+                    </div>
+                  </div>
+                ` : `
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label for="rate-${drug.id}" class="text-xs font-extrabold uppercase tracking-wide text-uciTeal-900">
+                        Velocidad Actual en Bomba (mL/h)
+                      </label>
+                      <span class="text-[11px] font-semibold text-uciPink-800">Volumen: ${activeVol} mL</span>
+                    </div>
+                    <div class="relative flex items-center">
+                      <input
+                        type="number"
+                        id="rate-${drug.id}"
+                        value="${dState.rateInput}"
+                        min="0"
+                        step="0.1"
+                        placeholder="Ej. 5.0"
+                        oninput="updateDrugInput('${drug.id}', 'rateInput', this.value)"
+                        class="w-full text-2xl font-black text-uciTeal-900 bg-white border-2 border-uciTeal-300 focus:border-uciPink-400 focus:outline-none rounded-xl px-3.5 py-2.5 pr-20 transition"
+                      />
+                      <span class="absolute right-3 text-xs sm:text-sm font-extrabold text-uciPink-900 bg-uciPink-100 border border-uciPink-300 px-2.5 py-1 rounded-lg">
+                        mL/h
+                      </span>
+                    </div>
+                  </div>
+                `}
+
+                <div class="mt-3 pt-2.5 border-t border-uciTeal-200 flex items-center justify-between text-xs text-slate-600">
+                  <span>
+                    ${drug.weightDependent
+                      ? `Ajustado a peso: <strong class="text-uciTeal-900">${validWeight ? weight + ' kg' : 'Pendiente'}</strong>`
+                      : `<strong class="text-uciPink-800">Nota:</strong> No requiere peso del paciente`
+                    }
+                  </span>
+                  <button type="button" onclick="clearSingleDrug('${drug.id}')" class="text-xs font-bold text-uciPink-800 hover:text-uciPink-900 underline">
+                    Limpiar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Columna Resultado (Turquesa Pastel + Rosado Pastel) -->
+              <div class="md:col-span-6 bg-gradient-to-br from-uciTeal-100/80 via-white to-uciPink-100/80 rounded-xl border-2 border-uciTeal-300 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-uciTeal-900">
+                      ${dState.calcDirection === 'doseToRate' ? 'Programar Bomba de Infusión' : 'Dosis Recibida por el Paciente'}
+                    </span>
+                    <button
+                      type="button"
+                      onclick="copyToClipboard('${copyText.replace(/'/g, "\\'")}')"
+                      class="text-xs font-bold bg-uciPink-200 hover:bg-uciPink-300 text-uciPink-900 border border-uciPink-400 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 shrink-0"
+                      title="Copiar para registro de enfermería"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                      Copiar registro
+                    </button>
+                  </div>
+
+                  <div class="mt-2 flex items-baseline gap-2">
+                    <span class="text-3xl sm:text-4xl font-black text-uciTeal-900 tracking-tight">
+                      ${resultMain}
+                    </span>
+                    <span class="text-base sm:text-lg font-extrabold text-uciPink-800">
+                      ${resultUnit}
+                    </span>
+                  </div>
+
+                  <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-uciTeal-900">
+                    ${secondaryInfo ? `<span>${secondaryInfo}</span>` : ''}
+                    ${durationText !== '—' ? `
+                      <span class="inline-flex items-center gap-1 bg-uciPink-200/80 text-uciPink-900 border border-uciPink-300 px-2 py-0.5 rounded-md font-bold">
+                        ⏱ Duración ${activeVol} mL: ${durationText}
+                      </span>
+                    ` : ''}
+                  </div>
+                </div>
+
+                ${rangeAlertHTML}
+              </div>
+            </div>
+
+            <!-- Desplegable: Preparación Personalizada (Opcional) -->
+            <div class="border border-uciTeal-200 rounded-xl overflow-hidden">
+              <button
+                type="button"
+                onclick="toggleCustomPrep('${drug.id}')"
+                class="w-full px-3.5 py-2.5 bg-uciTeal-100/60 hover:bg-uciTeal-100 text-left text-xs font-bold text-uciTeal-900 flex items-center justify-between transition"
+              >
+                <span class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-uciPink-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                  Preparación personalizada (opcional si difiere del estándar de 100 mL)
+                </span>
+                <span class="text-uciPink-800 font-extrabold">
+                  ${dState.useCustomPrep ? '▲ Activa (Usar estándar)' : '▼ Configurar'}
+                </span>
+              </button>
+
+              ${dState.useCustomPrep ? `
+                <div class="p-3.5 bg-uciPink-100/70 border-t border-uciPink-300 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                  <div>
+                    <label class="block text-[11px] font-bold text-uciTeal-900 mb-1">
+                      Cantidad total fármaco (${drug.amountUnit})
+                    </label>
+                    <input
+                      type="number"
+                      value="${dState.customAmount}"
+                      min="0.1"
+                      step="any"
+                      oninput="updateCustomPrep('${drug.id}', 'customAmount', this.value)"
+                      class="w-full text-sm font-bold bg-white border border-uciTeal-300 rounded-lg px-3 py-1.5 focus:border-uciPink-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-uciTeal-900 mb-1">
+                      Volumen final total (mL)
+                    </label>
+                    <input
+                      type="number"
+                      value="${dState.customVolume}"
+                      min="1"
+                      step="1"
+                      oninput="updateCustomPrep('${drug.id}', 'customVolume', this.value)"
+                      class="w-full text-sm font-bold bg-white border border-uciTeal-300 rounded-lg px-3 py-1.5 focus:border-uciPink-400 focus:outline-none"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between sm:justify-end gap-2">
+                    <div class="text-xs">
+                      <span class="text-slate-600 block">Nueva conc.:</span>
+                      <strong class="text-uciPink-900 font-black">${formatNumber(activeConc, 2)} ${drug.concUnit}</strong>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="resetCustomPrep('${drug.id}')"
+                      class="text-xs font-bold bg-white border border-uciPink-300 hover:bg-uciPink-200 text-uciPink-900 px-2.5 py-1.5 rounded-lg transition"
+                    >
+                      Restaurar 100 mL
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Nota específica de seguridad del fármaco -->
+            <p class="text-xs text-slate-600 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-uciTeal-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>${drug.safetyNote}</span>
+            </p>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * Renderiza las tarjetas de calculadoras según el modo de vista activo
+     * y conserva el foco/posición del cursor al escribir en un input activo.
+     */
+    function renderCalculators(focusedInputId = null) {
+      let activeSelectionStart = null;
+      let activeSelectionEnd = null;
+      const prevActive = document.activeElement;
+
+      if (focusedInputId && prevActive && prevActive.id === focusedInputId) {
+        activeSelectionStart = prevActive.selectionStart;
+        activeSelectionEnd = prevActive.selectionEnd;
+      }
+
+      const drugsToRender = state.viewMode === 'all'
+        ? DRUGS
+        : DRUGS.filter(d => d.id === state.selectedDrugId);
+
+      calculatorsContainer.innerHTML = drugsToRender.map(buildDrugCardHTML).join('');
+
+      if (focusedInputId) {
+        const nextInput = document.getElementById(focusedInputId);
+        if (nextInput) {
+          nextInput.focus({ preventScroll: true });
+          if (activeSelectionStart !== null && activeSelectionEnd !== null && typeof nextInput.setSelectionRange === 'function') {
+            try {
+              nextInput.setSelectionRange(activeSelectionStart, activeSelectionEnd);
+            } catch (_) {
+              // Ignorar en tipos de input que no soportan selección de rango
+            }
+          }
+        }
+      }
+    }
+
+    function updateWeight(newWeight) {
+      state.weight = newWeight;
+      const num = parseFloat(newWeight);
+      if (!isNaN(num) && num > 0) {
+        weightBadge.textContent = `${num} kg activo`;
+        weightBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-uciPink-200 text-uciPink-900 border border-uciPink-300';
+      } else {
+        weightBadge.textContent = 'Sin peso';
+        weightBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-uciPink-300 text-uciPink-900 border border-uciPink-400';
+      }
+      renderCalculators();
+    }
+
+    function updateViewToggleButtons() {
+      if (state.viewMode === 'single') {
+        viewSingleBtn.classList.add('tab-active-teal');
+        viewSingleBtn.classList.remove('text-uciTeal-900');
+        viewAllBtn.classList.remove('tab-active-teal');
+        viewAllBtn.classList.add('text-uciTeal-900');
+      } else {
+        viewAllBtn.classList.add('tab-active-teal');
+        viewAllBtn.classList.remove('text-uciTeal-900');
+        viewSingleBtn.classList.remove('tab-active-teal');
+        viewSingleBtn.classList.add('text-uciTeal-900');
+      }
+    }
+
+    // Controladores de interacción
+    window.selectDrug = function (drugId) {
+      state.selectedDrugId = drugId;
+      state.viewMode = 'single';
+      updateViewToggleButtons();
+      renderDrugPills();
+      renderCalculators();
+    };
+
+    window.selectDrugAndScroll = function (drugId) {
+      selectDrug(drugId);
+      calculatorsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.setCalcDirection = function (drugId, direction) {
+      const dState = state.drugsState[drugId];
+      const drug = DRUGS.find(d => d.id === drugId);
+      const weight = parseFloat(state.weight);
+
+      let activeConc = drug.stdConcentration;
+      if (dState.useCustomPrep) {
+        const cAmt = parseFloat(dState.customAmount);
+        const cVol = parseFloat(dState.customVolume);
+        if (!isNaN(cAmt) && cAmt > 0 && !isNaN(cVol) && cVol > 0) {
+          activeConc = drug.calcConcFromPrep(cAmt, cVol);
+        }
+      }
+
+      if (direction === 'rateToDose' && dState.calcDirection === 'doseToRate') {
+        const doseVal = parseFloat(dState.doseInput);
+        if (!isNaN(doseVal) && doseVal > 0 && (!drug.weightDependent || weight > 0)) {
+          const rate = drug.calcRate(doseVal, weight, activeConc);
+          dState.rateInput = (Math.round(rate * 100) / 100).toString();
+        }
+      } else if (direction === 'doseToRate' && dState.calcDirection === 'rateToDose') {
+        const rateVal = parseFloat(dState.rateInput);
+        if (!isNaN(rateVal) && rateVal > 0 && (!drug.weightDependent || weight > 0)) {
+          const dose = drug.calcDose(rateVal, weight, activeConc);
+          dState.doseInput = (Math.round(dose * 1000) / 1000).toString();
+        }
+      }
+
+      dState.calcDirection = direction;
+      renderCalculators();
+    };
+
+    window.updateDrugInput = function (drugId, field, value) {
+      state.drugsState[drugId][field] = value;
+      const inputId = field === 'doseInput' ? `dose-${drugId}` : `rate-${drugId}`;
+      renderCalculators(inputId);
+    };
+
+    window.toggleCustomPrep = function (drugId) {
+      state.drugsState[drugId].useCustomPrep = !state.drugsState[drugId].useCustomPrep;
+      renderCalculators();
+    };
+
+    window.updateCustomPrep = function (drugId, field, value) {
+      state.drugsState[drugId][field] = value;
+      renderCalculators();
+    };
+
+    window.resetCustomPrep = function (drugId) {
+      const drug = DRUGS.find(d => d.id === drugId);
+      state.drugsState[drugId].customAmount = drug.defaultTotalAmount;
+      state.drugsState[drugId].customVolume = drug.defaultVolume;
+      state.drugsState[drugId].useCustomPrep = false;
+      renderCalculators();
+    };
+
+    window.clearSingleDrug = function (drugId) {
+      state.drugsState[drugId].doseInput = '';
+      state.drugsState[drugId].rateInput = '';
+      renderCalculators();
+    };
+
+    // Listeners globales
+    weightInput.addEventListener('input', (e) => updateWeight(e.target.value));
+
+    document.querySelectorAll('.preset-weight').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const w = btn.getAttribute('data-weight');
+        weightInput.value = w;
+        updateWeight(w);
+      });
+    });
+
+    viewSingleBtn.addEventListener('click', () => {
+      state.viewMode = 'single';
+      updateViewToggleButtons();
+      renderDrugPills();
+      renderCalculators();
+    });
+
+    viewAllBtn.addEventListener('click', () => {
+      state.viewMode = 'all';
+      updateViewToggleButtons();
+      renderDrugPills();
+      renderCalculators();
+    });
+
+    resetAllBtn.addEventListener('click', () => {
+      weightInput.value = 70;
+      state.weight = 70;
+      DRUGS.forEach(drug => {
+        state.drugsState[drug.id] = {
+          calcDirection: 'doseToRate',
+          doseInput: '',
+          rateInput: '',
+          useCustomPrep: false,
+          customAmount: drug.defaultTotalAmount,
+          customVolume: drug.defaultVolume
+        };
+      });
+      updateWeight(70);
+      showToast('Campos reiniciados con peso estándar de 70 kg');
+    });
+
+    // Inicialización al cargar
+    renderDrugPills();
+    renderCalculators();
+    renderReferenceTable();
+  </script>
+</body>
+</html>
