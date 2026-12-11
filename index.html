@@ -3,284 +3,270 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Infusiones UCI — HRHD / Hospital San Pablo</title>
+    <title>Calculadora de Infusiones UCI — HRHD / San Pablo</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
-        Tailwind.config = {
+        tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily:{
-                        sans:['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
                     },
-                    colors:{
-                        uci:{
-                            azul:'#165DFF',
-                            verde:'#00B42A',
-                            amarillo:'#FF7D00',
-                            rojo:'#F53F3F',
-                            gris:'#86909C',
-                            info:'#8C65F7',
+                    colors: {
+                        uci: {
+                            azul: '#165DFF',
+                            verde: '#00B42A',
+                            amarillo: '#FF7D00',
+                            rojo: '#F53F3F',
+                            fondo: '#F0F7FF',
+                            tarjeta: '#FFFFFF',
+                            borde: '#E5E7EB',
                         }
                     }
                 }
             }
         }
     </script>
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .card-shadow {
-                box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-            }
-            .input-focus:focus {
-                border-color:#165DFF;
-                outline:none;
-            }
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #F8FAFC;
+        }
+        .card-shadow {
+            box-shadow: 0 2px 15px rgba(22, 93, 255, 0.06);
+        }
+        .input-focus:focus {
+            border-color: #165DFF;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.1);
+        }
+        .tab-activa {
+            background-color: #165DFF;
+            color: white;
+        }
+        .tab-inactiva {
+            background-color: #F3F4F6;
+            color: #4B5563;
         }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 py-6">
+<body class="min-h-screen pb-12">
+    <div class="max-w-6xl mx-auto px-4 py-8">
         <!-- CABECERA -->
-        <header class="bg-gradient-to-r from-uci-azul to-blue-600 rounded-xl p-6 mb-6 text-white">
-            <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold">💉 Calculadora de Infusiones — UCI</h1>
-            <p class="opacity-90 mt-2">Protocolo de dilución en <strong>100 mL</strong> • HRHD / Hospital San Pablo</p>
-            <p class="text-sm opacity-80 mt-1">Referencia: Tabla de dosificación clínica del Servicio de Anestesiología y Cuidados Intensivos</p>
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center gap-3 mb-2">
+                <span class="text-4xl">💉</span>
+                <h1 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold text-gray-800">Calculadora de Infusiones — UCI</h1>
+            </div>
+            <p class="text-gray-500">Protocolo de dilución estándar en <strong>100 mL</strong> • HRHD / Hospital San Pablo</p>
         </header>
 
-        <!-- PREGUNTAS FRECUENTES -->
-        <div class="bg-sky-50 border border-sky-200 rounded-xl p-5 mb-6">
-            <h3 class="font-bold text-sky-800 text-lg mb-3">📌 Cómo usar — Dosis fraccionadas y diluyentes</h3>
-            <div class="grid md:grid-cols-2 gap-4 text-sm">
+        <!-- AYUDA RÁPIDA -->
+        <div class="bg-sky-50 border border-sky-100 rounded-2xl p-6 mb-8">
+            <h3 class="font-bold text-sky-800 text-lg mb-4 flex items-center gap-2">
+                <span>📖</span> Guía rápida de uso
+            </h3>
+            <div class="grid md:grid-cols-2 gap-6 text-sm">
                 <div>
-                    <p class="font-semibold text-sky-700">¿Cómo calculo la mitad o el 25% de una dosis?</p>
-                    <p class="text-slate-700 mt-1">• <strong>Mitad:</strong> divide la dosis entre 2<br>• <strong>25% (inicio/destetar):</strong> divide la dosis entre 4</p>
+                    <p class="font-semibold text-sky-700 mb-2">¿Cómo calculo dosis fraccionada?</p>
+                    <ul class="text-gray-600 space-y-1">
+                        <li>• <strong>Mitad de dosis:</strong> divide el valor entre 2</li>
+                        <li>• <strong>25% (inicio/destetar):</strong> divide el valor entre 4</li>
+                    </ul>
                 </div>
                 <div>
-                    <p class="font-semibold text-sky-700">¿Con qué diluir cada fármaco?</p>
-                    <p class="text-slate-700 mt-1">• 💧 <strong>Dextrosa 5%:</strong> Noradrenalina, Adrenalina, Dopamina, Dobutamina<br>• 💧 <strong>ClNa 0,9%:</strong> Vasopresina, Remifentanilo, Fentanilo, Midazolam, Dexmedetomidina<br>• ❌ <strong>Sin diluir:</strong> Propofol</p>
+                    <p class="font-semibold text-sky-700 mb-2">¿Con qué diluir?</p>
+                    <ul class="text-gray-600 space-y-1">
+                        <li>• 💧 <strong>Dextrosa 5%:</strong> Noradrenalina, Adrenalina, Dopamina, Dobutamina</li>
+                        <li>• 💧 <strong>ClNa 0,9%:</strong> Remifentanilo, Fentanilo, Vasopresina, Midazolam, Dexmedetomidina</li>
+                        <li>• ❌ <strong>Sin diluir:</strong> Propofol</li>
+                    </ul>
                 </div>
             </div>
         </div>
 
-        <!-- DATOS DEL PACIENTE -->
-        <div class="bg-white rounded-xl p-6 mb-6 card-shadow">
-            <h2 class="text-xl font-bold text-slate-800 mb-4">⚖️ Datos del Paciente</h2>
-            <div class="mb-4">
-                <label class="block font-semibold mb-2 text-slate-700">Peso del Paciente (kg)</label>
-                <input type="number" id="peso" value="70" step="0.1" class="w-full border-2 border-slate-200 rounded-lg p-3 text-lg input-focus">
+        <!-- PESO DEL PACIENTE -->
+        <div class="bg-white rounded-2xl p-6 mb-6 card-shadow">
+            <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span>⚖️</span> Peso del Paciente
+            </h2>
+            <div class="max-w-xs">
+                <label class="block text-sm font-medium text-gray-600 mb-2">Peso en kilogramos</label>
+                <input type="number" id="peso" value="70" step="0.1" 
+                    class="w-full text-xl font-semibold px-4 py-3 border-2 border-gray-200 rounded-lg input-focus transition">
             </div>
         </div>
 
-        <!-- SELECCIÓN DE FÁRMACO -->
-        <div class="bg-white rounded-xl p-6 mb-6 card-shadow">
-            <h2 class="text-xl font-bold text-slate-800 mb-4">💊 Cálculo de Infusión</h2>
-            
-            <select id="farmacoselect" class="w-full border-2 border-slate-200 rounded-lg p-3 text-lg input-focus mb-6">
-                <option value="noradrenalina">🔴 Noradrenalina — 4 mg/100mL → 40 mcg/mL</option>
-                <option value="adrenalina">🔴 Adrenalina — 2 mg/100mL → 20 mcg/mL</option>
-                <option value="dopamina">🔴 Dopamina — 200 mg/100mL → 2000 mcg/mL</option>
-                <option value="dobutamina">🔴 Dobutamina — 250 mg/100mL → 2500 mcg/mL</option>
-                <option value="vasopresina">🔵 Vasopresina — 40 UI/100mL → 0,4 UI/mL (sin peso)</option>
-                <option value="remifentanilo">🟢 Remifentanilo — 6 mg/100mL → 60 mcg/mL</option>
-                <option value="fentanilo">🟢 Fentanilo — 1,5 mg/100mL → 15 mcg/mL</option>
-                <option value="midazolam">🟡 Midazolam — 150 mg/100mL → 1500 mcg/mL</option>
-                <option value="propofol">🟡 Propofol 1% — 10 mg/mL (sin diluir)</option>
-                <option value="dexmedetomidina">🟡 Dexmedetomidina — 400 mcg/100mL → 4 mcg/mL</option>
-                <option value="milrinona">🔵 Milrinona — 20 mg/100mL → 200 mcg/mL</option>
-                <option value="levosimendan">🔵 Levosimendán — 12,5 mg/100mL → 125 mcg/mL</option>
+        <!-- SELECCIÓN DE FÁRMACO Y CÁLCULO -->
+        <div class="bg-white rounded-2xl p-6 mb-6 card-shadow">
+            <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span>💊</span> Fármaco y Cálculo
+            </h2>
+
+            <select id="farmacoselect" 
+                class="w-full px-4 py-3 text-lg border-2 border-gray-200 rounded-lg mb-6 input-focus transition">
+                <option value="noradrenalina">🔴 Noradrenalina — 16 mg / 100 mL → 160 mcg/mL</option>
+                <option value="adrenalina">🔴 Adrenalina — 2 mg / 100 mL → 20 mcg/mL</option>
+                <option value="dopamina">🔴 Dopamina — 200 mg / 100 mL → 2000 mcg/mL</option>
+                <option value="dobutamina">🔴 Dobutamina — 250 mg / 100 mL → 2500 mcg/mL</option>
+                <option value="vasopresina">🔵 Vasopresina — 40 UI / 100 mL → 0,4 UI/mL</option>
+                <option value="remifentanilo">🟢 Remifentanilo — 6 mg / 100 mL → 60 mcg/mL</option>
+                <option value="fentanilo">🟢 Fentanilo — 1,5 mg / 100 mL → 15 mcg/mL</option>
+                <option value="midazolam">🟡 Midazolam — 150 mg / 100 mL → 1500 mcg/mL</option>
+                <option value="propofol">🟡 Propofol 1% — 10 mg / mL (sin diluir)</option>
+                <option value="dexmedetomidina">🟡 Dexmedetomidina — 400 mcg / 100 mL → 4 mcg/mL</option>
+                <option value="milrinona">🔵 Milrinona — 20 mg / 100 mL → 200 mcg/mL</option>
+                <option value="levosimendan">🔵 Levosimendán — 12,5 mg / 100 mL → 125 mcg/mL</option>
             </select>
 
             <!-- Pestañas -->
-            <div class="flex mb-4 border-b-2 border-slate-200">
-                <button id="tab1btn" class="px-5 py-2 font-semibold text-uci-azul border-b-2 border-uci-azul" onclick="mostrarTab(1)">
+            <div class="flex gap-3 mb-6">
+                <button id="tab1btn" onclick="mostrarTab(1)" 
+                    class="tab-activa flex-1 py-3 px-4 rounded-xl font-semibold transition">
                     1️⃣ Dosis → mL/h
                 </button>
-                <button id="tab2btn" class="px-5 py-2 font-semibold text-slate-500" onclick="mostrarTab(2)">
+                <button id="tab2btn" onclick="mostrarTab(2)" 
+                    class="tab-inactiva flex-1 py-3 px-4 rounded-xl font-semibold transition">
                     2️⃣ mL/h → Dosis
                 </button>
             </div>
 
-            <!-- Pestaña 1 -->
+            <!-- Pestaña 1: Dosis a mL/h -->
             <div id="tab1">
                 <div class="mb-4">
-                    <label class="block font-semibold mb-2 text-slate-700">Dosis indicada (<span id="unidad1"></span>)</label>
-                    <input type="number" id="dosisdeseada" step="0.001" placeholder="Escribe aquí la dosis" class="w-full border-2 border-slate-200 rounded-lg p-3 text-lg input-focus">
+                    <label class="block text-sm font-medium text-gray-600 mb-2">
+                        Dosis indicada (<span id="unidad1"></span>)
+                    </label>
+                    <input type="number" id="dosisdeseada" step="0.001" placeholder="Ej: 0.1"
+                        class="w-full px-4 py-3 text-lg border-2 border-gray-200 rounded-lg input-focus transition">
                 </div>
-                <button onclick="calcularDosis()" class="w-full bg-uci-azul hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition">
-                    🔢 Calcular → Velocidad en bomba (mL/h)
+                <button onclick="calcularDosis()" 
+                    class="w-full bg-uci-azul hover:bg-blue-600 text-white font-semibold py-3 rounded-xl transition">
+                    🔢 Calcular → Velocidad de bomba
                 </button>
             </div>
 
-            <!-- Pestaña 2 -->
+            <!-- Pestaña 2: mL/h a Dosis -->
             <div id="tab2" class="hidden">
                 <div class="mb-4">
-                    <label class="block font-semibold mb-2 text-slate-700">Velocidad programada en bomba (mL/h)</label>
-                    <input type="number" id="velocidadbomba" step="0.1" placeholder="Escribe aquí los mL/h" class="w-full border-2 border-slate-200 rounded-lg p-3 text-lg input-focus">
+                    <label class="block text-sm font-medium text-gray-600 mb-2">
+                        Velocidad programada en bomba (mL/h)
+                    </label>
+                    <input type="number" id="velocidadbomba" step="0.1" placeholder="Ej: 2.6"
+                        class="w-full px-4 py-3 text-lg border-2 border-gray-200 rounded-lg input-focus transition">
                 </div>
-                <button onclick="calcularVelocidad()" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-semibold py-3 rounded-lg transition">
-                    🔢 Calcular → Dosis actual del paciente
+                <button onclick="calcularVelocidad()" 
+                    class="w-full bg-gray-700 hover:bg-gray-800 text-white font-semibold py-3 rounded-xl transition">
+                    🔢 Calcular → Dosis del paciente
                 </button>
             </div>
 
             <!-- RESULTADO -->
-            <div id="resultado" class="mt-6 p-5 rounded-xl hidden border-2">
-                <h3 class="font-bold text-lg mb-3">📋 Resultado</h3>
-                <p id="resmed" class="mb-2 text-slate-600"></p>
-                <p id="resvalor" class="text-xl font-bold mb-3 text-slate-800"></p>
-                <p id="resconsumo" class="mb-1 text-slate-600"></p>
-                <p id="resduracion" class="mb-3 text-slate-600"></p>
-                <div id="alerta" class="p-4 rounded-lg font-semibold mt-3"></div>
-                <div id="diluyente" class="mt-3 p-3 bg-slate-50 rounded-lg text-sm text-slate-600"></div>
+            <div id="resultado" class="mt-6 p-5 bg-gray-50 rounded-xl hidden">
+                <h3 class="font-bold text-lg mb-3 text-gray-800">📋 Resultado</h3>
+                <p id="resmed" class="text-gray-500 text-sm mb-2"></p>
+                <p id="resvalor" class="text-2xl font-bold text-gray-800 mb-3"></p>
+                <p id="resconsumo" class="text-gray-600 text-sm mb-1"></p>
+                <p id="resduracion" class="text-gray-600 text-sm mb-3"></p>
+                <div id="alerta" class="p-3 rounded-lg font-semibold text-sm"></div>
+                <div id="diluyente" class="mt-3 text-sm text-gray-500 bg-white p-3 rounded-lg"></div>
             </div>
         </div>
 
-        <!-- TABLA COMPLETA -->
-        <div class="bg-white rounded-xl p-6 card-shadow overflow-x-auto">
-            <h2 class="text-xl font-bold text-slate-800 mb-4">📑 Tabla de Referencia Completa</h2>
+        <!-- TABLA DE REFERENCIA -->
+        <div class="bg-white rounded-2xl p-6 card-shadow overflow-x-auto">
+            <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span>📑</span> Tabla de Referencia Completa
+            </h2>
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="bg-slate-100 text-left">
-                        <th class="p-2">Fármaco</th>
-                        <th class="p-2">Concentración</th>
-                        <th class="p-2">Diluyente</th>
-                        <th class="p-2">Unidad</th>
-                        <th class="p-2">25% inicio</th>
-                        <th class="p-2">Rango</th>
-                        <th class="p-2">Máximo</th>
-                        <th class="p-2">Nota</th>
+                    <tr class="bg-gray-50 text-left">
+                        <th class="p-3 font-semibold">Fármaco</th>
+                        <th class="p-3 font-semibold">Concentración</th>
+                        <th class="p-3 font-semibold">Unidad</th>
+                        <th class="p-3 font-semibold">25% inicio</th>
+                        <th class="p-3 font-semibold">Rango</th>
+                        <th class="p-3 font-semibold">Máximo</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="divide-y divide-gray-100">
                     <tr class="bg-green-50/50">
-                        <td class="p-2 font-semibold">Remifentanilo</td>
-                        <td>6mg/100mL → 60mcg/mL</td>
-                        <td>ClNa 0,9%</td>
-                        <td>mcg/kg/min</td>
-                        <td>0,04</td>
-                        <td>0,12–0,30</td>
-                        <td>0,50</td>
-                        <td>Opioide ultrarrápido</td>
+                        <td class="p-3 font-medium">Remifentanilo</td>
+                        <td class="p-3">6mg/100mL → 60mcg/mL</td>
+                        <td class="p-3">mcg/kg/min</td>
+                        <td class="p-3 font-semibold">0,04</td>
+                        <td class="p-3">0,12 – 0,30</td>
+                        <td class="p-3">0,50</td>
                     </tr>
                     <tr class="bg-green-50/50">
-                        <td class="p-2 font-semibold">Fentanilo</td>
-                        <td>1,5mg/100mL → 15mcg/mL</td>
-                        <td>ClNa 0,9%</td>
-                        <td>mcg/kg/h</td>
-                        <td>0,50</td>
-                        <td>2,00–3,00</td>
-                        <td>5,00</td>
-                        <td>Analgesia prolongada</td>
+                        <td class="p-3 font-medium">Fentanilo</td>
+                        <td class="p-3">1,5mg/100mL → 15mcg/mL</td>
+                        <td class="p-3">mcg/kg/h</td>
+                        <td class="p-3 font-semibold">0,50</td>
+                        <td class="p-3">2,00 – 3,00</td>
+                        <td class="p-3">5,00</td>
                     </tr>
                     <tr class="bg-amber-50/50">
-                        <td class="p-2 font-semibold">Dexmedetomidina</td>
-                        <td>400mcg/100mL → 4mcg/mL</td>
-                        <td>ClNa 0,9%</td>
-                        <td>mcg/kg/h</td>
-                        <td>0,20</td>
-                        <td>0,80–1,50</td>
-                        <td>2,50</td>
-                        <td>Bolo: 1mcg/kg • Sin depresión respiratoria</td>
+                        <td class="p-3 font-medium">Dexmedetomidina</td>
+                        <td class="p-3">400mcg/100mL → 4mcg/mL</td>
+                        <td class="p-3">mcg/kg/h</td>
+                        <td class="p-3 font-semibold">0,20</td>
+                        <td class="p-3">0,80 – 1,50</td>
+                        <td class="p-3">2,50</td>
                     </tr>
                     <tr class="bg-amber-50/50">
-                        <td class="p-2 font-semibold">Propofol 1%</td>
-                        <td>10mg/mL — SIN DILUIR</td>
-                        <td>—</td>
-                        <td>mg/kg/h</td>
-                        <td>0,25</td>
-                        <td>1,00–3,00</td>
-                        <td>8,00</td>
-                        <td>Bolo: 30–60mg • Riesgo síndrome infusión</td>
+                        <td class="p-3 font-medium">Propofol 1%</td>
+                        <td class="p-3">10mg/mL — sin diluir</td>
+                        <td class="p-3">mg/kg/h</td>
+                        <td class="p-3 font-semibold">0,25</td>
+                        <td class="p-3">1,00 – 3,00</td>
+                        <td class="p-3">8,00</td>
                     </tr>
                     <tr class="bg-amber-50/50">
-                        <td class="p-2 font-semibold">Midazolam</td>
-                        <td>150mg/100mL → 1500mcg/mL</td>
-                        <td>ClNa 0,9%</td>
-                        <td>mcg/kg/min</td>
-                        <td>0,125</td>
-                        <td>0,50–10,0</td>
-                        <td>15,0</td>
-                        <td>Bolo: 2,5mg</td>
+                        <td class="p-3 font-medium">Midazolam</td>
+                        <td class="p-3">150mg/100mL → 1500mcg/mL</td>
+                        <td class="p-3">mcg/kg/min</td>
+                        <td class="p-3 font-semibold">0,125</td>
+                        <td class="p-3">0,50 – 10,0</td>
+                        <td class="p-3">15,0</td>
                     </tr>
                     <tr class="bg-red-50/50">
-                        <td class="p-2 font-semibold">Noradrenalina</td>
-                        <td>4mg/100mL → 40mcg/mL</td>
-                        <td>Dextrosa 5%</td>
-                        <td>mcg/kg/min</td>
-                        <td>0,05</td>
-                        <td>0,05–0,50</td>
-                        <td>1,00</td>
-                        <td>>0,25: asociar vasopresina</td>
+                        <td class="p-3 font-medium">Noradrenalina</td>
+                        <td class="p-3">16mg/100mL → 160mcg/mL</td>
+                        <td class="p-3">mcg/kg/min</td>
+                        <td class="p-3 font-semibold">0,05</td>
+                        <td class="p-3">0,05 – 0,50</td>
+                        <td class="p-3">1,00</td>
                     </tr>
                     <tr class="bg-red-50/50">
-                        <td class="p-2 font-semibold">Adrenalina</td>
-                        <td>2mg/100mL → 20mcg/mL</td>
-                        <td>Dextrosa 5%</td>
-                        <td>mcg/kg/min</td>
-                        <td>0,01</td>
-                        <td>0,01–0,50</td>
-                        <td>1,00</td>
-                        <td>Paro/anafilaxia: bolo</td>
+                        <td class="p-3 font-medium">Adrenalina</td>
+                        <td class="p-3">2mg/100mL → 20mcg/mL</td>
+                        <td class="p-3">mcg/kg/min</td>
+                        <td class="p-3 font-semibold">0,01</td>
+                        <td class="p-3">0,01 – 0,50</td>
+                        <td class="p-3">1,00</td>
                     </tr>
                     <tr class="bg-red-50/50">
-                        <td class="p-2 font-semibold">Dopamina</td>
-                        <td>200mg/100mL → 2000mcg/mL</td>
-                        <td>Dextrosa 5%</td>
-                        <td>mcg/kg/min</td>
-                        <td>1,00</td>
-                        <td>2–10</td>
-                        <td>20</td>
-                        <td>>10: preferir noradrenalina</td>
+                        <td class="p-3 font-medium">Dopamina</td>
+                        <td class="p-3">200mg/100mL → 2000mcg/mL</td>
+                        <td class="p-3">mcg/kg/min</td>
+                        <td class="p-3 font-semibold">1,00</td>
+                        <td class="p-3">2 – 10</td>
+                        <td class="p-3">20</td>
                     </tr>
                     <tr class="bg-red-50/50">
-                        <td class="p-2 font-semibold">Dobutamina</td>
-                        <td>250mg/100mL → 2500mcg/mL</td>
-                        <td>Dextrosa 5%</td>
-                        <td>mcg/kg/min</td>
-                        <td>2,50</td>
-                        <td>2,5–20</td>
-                        <td>40</td>
-                        <td>Vesicante → vía central</td>
+                        <td class="p-3 font-medium">Dobutamina</td>
+                        <td class="p-3">250mg/100mL → 2500mcg/mL</td>
+                        <td class="p-3">mcg/kg/min</td>
+                        <td class="p-3 font-semibold">2,50</td>
+                        <td class="p-3">2,5 – 20</td>
+                        <td class="p-3">40</td>
                     </tr>
                     <tr class="bg-blue-50/50">
-                        <td class="p-2 font-semibold">Vasopresina</td>
-                        <td>40UI/100mL → 0,4UI/mL</td>
-                        <td>ClNa 0,9%</td>
-                        <td>UI/min</td>
-                        <td>0,01</td>
-                        <td>0,03 (fijo)</td>
-                        <td>0,04</td>
-                        <td>NO titular progresivamente</td>
-                    </tr>
-                    <tr class="bg-blue-50/50">
-                        <td class="p-2 font-semibold">Milrinona</td>
-                        <td>20mg/100mL → 200mcg/mL</td>
-                        <td>Dextrosa 5%</td>
-                        <td>mcg/kg/min</td>
-                        <td>0,25</td>
-                        <td>0,25–0,75</td>
-                        <td>1,00</td>
-                        <td>Independiente de receptores β</td>
-                    </tr>
-                    <tr class="bg-blue-50/50">
-                        <td class="p-2 font-semibold">Levosimendán</td>
-                        <td>12,5mg/100mL → 125mcg/mL</td>
-                        <td>Dextrosa 5%</td>
-                        <td>mcg/kg/min</td>
-                        <td>0,05</td>
-                        <td>0,05–0,20</td>
-                        <td>0,30</td>
-                        <td>Sin aumentar consumo O₂ miocárdico</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-<script>
-const farmacos = {
-    noradrenalina: { conc:40, unidad:"mcg/kg/min", min:0.05, alerta:0.25, max:0.5, extremo:1.0, diluyente:"💧 Dextrosa al 5%", nota:">0,25 mcg/kg/min: evaluar asociar vasopresina antes de seguir escalando" },
-    adrenalina: { conc:20, unidad:"mcg/kg/min", min:0.01, alerta:0.5, max:0.5, extremo:1.0, diluyente:"💧 Dextrosa al 5%", nota:"Dosis elevada: riesgo de arritmias graves" },
-    dopamina: { conc:2000, unidad:"mcg/kg/min", min:1, alerta:10, max:10, extremo:20, diluyente:"💧 Dextrosa al 5%", nota:">10 mcg/kg/min: preferir cambiar
+                        <td class="p-3 font-medium">Vasopresina</td>
+                        <td class="p-3">40UI/100mL → 0,4UI/mL</td>
+                        <td class="p-3">UI/min</td>
+                        <td class="
