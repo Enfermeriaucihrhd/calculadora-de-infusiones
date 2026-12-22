@@ -1,4 +1,4 @@
-const prefix='uci-infusions-'+self.registration.scope+'-', version=prefix+'3f1c4f493fca';
+const prefix='uci-infusions-'+self.registration.scope+'-', version=prefix+'fa35bff60982';
 const files=['index.html','manifest.webmanifest','uci-192.png','uci-512.png','uci-180.png'].map(n=>new URL(n,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==version)await caches.delete(key);await self.clients.claim()})()));
